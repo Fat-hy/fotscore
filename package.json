@@ -1,0 +1,11 @@
+{
+  "name": "fotcore-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --names \"Frontend,Backend\" --prefix-colors \"cyan,blue\" \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
