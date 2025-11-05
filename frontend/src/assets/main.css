@@ -1,25 +1,163 @@
 @import "tailwindcss";
 @import "tailwindcss-primeui";
+@import 'primeicons/primeicons.css';
 
-:root {
-  --font-sans: Montserrat, sans-serif;
-  --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+/* Color variables and dark mode */
+@layer base {
+  :root {
+    /* Text Colors */
+    --text-50: #eff5f4;
+    --text-100: #e0ebea;
+    --text-200: #c0d8d4;
+    --text-300: #a1c4bf;
+    --text-400: #82b0a9;
+    --text-500: #629d94;
+    --text-600: #4f7d76;
+    --text-700: #3b5e59;
+    --text-800: #273f3b;
+    --text-900: #141f1e;
+    --text-950: #0a100f;
 
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1536px;
+    /* Background Colors */
+    --background-50: #eef6f4;
+    --background-100: #ddeeea;
+    --background-200: #bcdcd5;
+    --background-300: #9acbc0;
+    --background-400: #78baaa;
+    --background-500: #57a895;
+    --background-600: #458777;
+    --background-700: #34655a;
+    --background-800: #23433c;
+    --background-900: #11221e;
+    --background-950: #09110f;
 
-  --container-sm: 640px;
-  --container-md: 768px;
-  --container-lg: 1024px;
-  --container-xl: 1280px;
-  --container-2xl: 1536px;
+    /* Primary Colors */
+    --primary-50: #edf7f5;
+    --primary-100: #dcefec;
+    --primary-200: #b9dfd8;
+    --primary-300: #95d0c5;
+    --primary-400: #72c0b2;
+    --primary-500: #4fb09e;
+    --primary-600: #3f8d7f;
+    --primary-700: #2f6a5f;
+    --primary-800: #20463f;
+    --primary-900: #102320;
+    --primary-950: #081210;
 
-  --animate-infinite-scroll: infinite-scroll 40s linear infinite;
+    /* Secondary Colors */
+    --secondary-50: #e9fbf8;
+    --secondary-100: #d4f7f1;
+    --secondary-200: #a9efe2;
+    --secondary-300: #7ee7d4;
+    --secondary-400: #53dfc6;
+    --secondary-500: #28d7b7;
+    --secondary-600: #20ac93;
+    --secondary-700: #18816e;
+    --secondary-800: #105649;
+    --secondary-900: #082b25;
+    --secondary-950: #041612;
+
+    /* Accent Colors */
+    --accent-50: #ebf9f7;
+    --accent-100: #d8f3ee;
+    --accent-200: #b0e8dd;
+    --accent-300: #89dccd;
+    --accent-400: #62d0bc;
+    --accent-500: #3bc4ab;
+    --accent-600: #2f9d89;
+    --accent-700: #237667;
+    --accent-800: #174f44;
+    --accent-900: #0c2722;
+    --accent-950: #061411;
+
+    /* Fonts */
+    --font-sans: Montserrat, sans-serif;
+    --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+
+    /* Breakpoints (optional for reference) */
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+
+    /* Containers */
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1280px;
+    --container-2xl: 1536px;
+
+    /* Animations */
+    --animate-infinite-scroll: infinite-scroll 40s linear infinite;
+  }
+
+  /* Dark mode override */
+  .dark {
+    /* swap variable values for dark theme */
+    --text-50: #0a100f;
+    --text-100: #141f1e;
+    --text-200: #273f3b;
+    --text-300: #3b5e59;
+    --text-400: #4f7d76;
+    --text-500: #629d94;
+    --text-600: #82b0a9;
+    --text-700: #a1c4bf;
+    --text-800: #c0d8d4;
+    --text-900: #e0ebea;
+    --text-950: #eff5f4;
+
+    --background-50: #09110f;
+    --background-100: #11221e;
+    --background-200: #23433c;
+    --background-300: #34655a;
+    --background-400: #458777;
+    --background-500: #57a895;
+    --background-600: #78baaa;
+    --background-700: #9acbc0;
+    --background-800: #bcdcd5;
+    --background-900: #ddeeea;
+    --background-950: #eef6f4;
+
+    --primary-50: #081210;
+    --primary-100: #102320;
+    --primary-200: #20463f;
+    --primary-300: #2f6a5f;
+    --primary-400: #3f8d7f;
+    --primary-500: #4fb09e;
+    --primary-600: #72c0b2;
+    --primary-700: #95c0c5;
+    --primary-800: #b9dfd8;
+    --primary-900: #dcefec;
+    --primary-950: #edf7f5;
+
+    --secondary-50: #041612;
+    --secondary-100: #082b25;
+    --secondary-200: #105649;
+    --secondary-300: #18816e;
+    --secondary-400: #20ac93;
+    --secondary-500: #28d7b7;
+    --secondary-600: #53dfc6;
+    --secondary-700: #7ee7d4;
+    --secondary-800: #a9efe2;
+    --secondary-900: #d4f7f1;
+    --secondary-950: #e9fbf8;
+
+    --accent-50: #061411;
+    --accent-100: #0c2722;
+    --accent-200: #174f44;
+    --accent-300: #237667;
+    --accent-400: #2f9d89;
+    --accent-500: #3bc4ab;
+    --accent-600: #62d0bc;
+    --accent-700: #89dccd;
+    --accent-800: #b0e8dd;
+    --accent-900: #d8f3ee;
+    --accent-950: #ebf9f7;
+  }
 }
 
+/* Scroll animation keyframes */
 @keyframes infinite-scroll {
   from {
     transform: translateX(0);
