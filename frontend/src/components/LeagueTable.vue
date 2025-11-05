@@ -2,12 +2,13 @@
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
-// import Button from 'primevue/button'
+import Panel from 'primevue/panel'
+import Divider from 'primevue/divider'
 import { ref } from 'vue'
 
 const expandedRows = ref({})
 
-// mock league data
+// Mock Premier League standings
 const teams = ref([
   {
     id: 1,
@@ -71,23 +72,26 @@ const teams = ref([
   },
 ])
 
-// Determine side indicator class
+// Position indicator colors
 const getIndicatorClass = (position) => {
   if (position <= 4) return 'bg-blue-500' // Champions League
   if (position === 5) return 'bg-orange-500' // Europa League
-  if (position >= 18) return 'bg-red-500' // Relegation zone
+  if (position >= 18) return 'bg-red-500' // Relegation
   return 'bg-transparent'
 }
 </script>
 
 <template>
-  <div class="card">
+  <div class="card bg-white dark:bg-gray-900 shadow-md rounded-xl p-4">
     <DataTable
       v-model:expandedRows="expandedRows"
       :value="teams"
       dataKey="id"
-      tableStyle="min-width: 60rem"
+      tableStyle="width: 100%; min-width: 0;"
+      responsiveLayout="scroll"
+      class="text-sm"
     >
+      <!-- Header -->
       <template #header>
         <div class="flex items-center gap-2">
           <img
@@ -95,11 +99,13 @@ const getIndicatorClass = (position) => {
             alt="Premier League"
             class="w-10 h-10"
           />
-          <h3 class="font-bold text-lg">Premier League Standings</h3>
+          <h3 class="font-bold text-lg text-gray-800 dark:text-gray-100">
+            Premier League Standings
+          </h3>
         </div>
       </template>
 
-      <!-- Position with Indicator -->
+      <!-- Position -->
       <Column header="#" style="width: 4rem">
         <template #body="slotProps">
           <div class="flex items-center">
@@ -111,7 +117,7 @@ const getIndicatorClass = (position) => {
         </template>
       </Column>
 
-      <!-- Expand Icon -->
+      <!-- Expander -->
       <Column expander style="width: 3rem" />
 
       <!-- Team -->
@@ -124,15 +130,16 @@ const getIndicatorClass = (position) => {
         </template>
       </Column>
 
+      <!-- Stats -->
       <Column field="played" header="P" class="text-center" />
       <Column field="gd" header="GD" class="text-center" />
       <Column field="points" header="Pts" class="text-center font-bold" />
 
       <!-- Expanded Row -->
       <template #expansion="slotProps">
-        <div class="p-4 bg-surface-100 rounded-md">
+        <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-md">
           <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-6 flex-wrap">
-            <!-- Form Panel -->
+            <!-- Form -->
             <Panel header="Form (Last 5)" class="flex-1 text-center md:text-left">
               <div class="flex justify-center md:justify-start gap-1 flex-wrap">
                 <span
@@ -152,21 +159,21 @@ const getIndicatorClass = (position) => {
 
             <Divider type="vertical" class="hidden md:flex" />
 
-            <!-- Previous Match Panel -->
+            <!-- Previous Match -->
             <Panel header="Previous Match" class="flex-1 text-center md:text-left">
               <p class="m-0">{{ slotProps.data.previousMatch }}</p>
             </Panel>
 
             <Divider type="vertical" class="hidden md:flex" />
 
-            <!-- Next Match Panel -->
+            <!-- Next Match -->
             <Panel header="Next Match" class="flex-1 text-center md:text-left">
               <p class="m-0">{{ slotProps.data.nextMatch }}</p>
             </Panel>
 
             <Divider type="vertical" class="hidden md:flex" />
 
-            <!-- League Panel -->
+            <!-- League -->
             <Panel header="League" class="flex-1 text-center md:text-left">
               <Tag value="Premier League" severity="info" />
             </Panel>
@@ -176,7 +183,7 @@ const getIndicatorClass = (position) => {
     </DataTable>
 
     <!-- Legend -->
-    <div class="mt-4 text-sm text-gray-400">
+    <div class="mt-4 text-sm text-gray-500 dark:text-gray-400">
       <p class="flex items-center gap-2">
         <span class="inline-block w-3 h-3 bg-blue-500 rounded-sm"></span> UEFA Champions League
         Qualification
@@ -194,19 +201,14 @@ const getIndicatorClass = (position) => {
 
 <style scoped>
 .card {
-  padding: 1rem;
+  width: 100%;
+  overflow-x: auto;
 }
 
-/* Small screen adjustments */
-@media (max-width: 640px) {
-  .card h3 {
-    font-size: 1rem;
-  }
-  .card .p-4 {
-    padding: 0.5rem;
-  }
-  .card span {
-    font-size: 0.75rem;
+/* Make DataTable text slightly smaller on mobile */
+@media (max-width: 768px) {
+  .p-datatable {
+    font-size: 0.85rem;
   }
 }
 </style>

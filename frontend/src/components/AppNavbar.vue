@@ -23,7 +23,7 @@ const items = ref([
     <Menubar :model="items">
       <!-- Logo -->
       <template #start>
-        <img src="@/assets/logo.svg" alt="Fotscore Logo" width="35" height="40" class="h-8" />
+        <img src="@/assets/logo.svg" alt="Fotscore Logo" width="35" height="70" class="h-8" />
       </template>
 
       <!-- Menu Items -->
@@ -52,17 +52,6 @@ const items = ref([
             ]"
           ></i>
         </a>
-      </template>
-
-      <!-- Right-side Elements -->
-      <template #end>
-        <div class="flex items-center gap-2">
-          <InputText placeholder="Search" type="text" class="w-32 sm:w-auto" />
-          <Avatar
-            image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png"
-            shape="circle"
-          />
-        </div>
       </template>
     </Menubar>
   </div>

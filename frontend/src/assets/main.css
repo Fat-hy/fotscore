@@ -1,7 +1,7 @@
-@import 'tailwindcss';
-@import 'tailwindcss-primeui';
+@import "tailwindcss";
+@import "tailwindcss-primeui";
 
-@theme {
+:root {
   --font-sans: Montserrat, sans-serif;
   --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 
@@ -18,14 +18,14 @@
   --container-2xl: 1536px;
 
   --animate-infinite-scroll: infinite-scroll 40s linear infinite;
+}
 
-  @keyframes infinite-scroll {
-    from {
-      transform: translateX(0);
-    }
+@keyframes infinite-scroll {
+  from {
+    transform: translateX(0);
+  }
 
-    to {
-      transform: translateX(-100%);
-    }
+  to {
+    transform: translateX(-100%);
   }
 }
