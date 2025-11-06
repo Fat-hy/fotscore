@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-// import https from "https";
 import dotenv from "dotenv";
 
 // Routes and middleware

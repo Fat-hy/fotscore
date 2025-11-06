@@ -21,13 +21,12 @@ import FixturesTable from '@/components/FixturesTable.vue'
 
     <!-- Right section -->
     <div class="order-3 md:order-3">
-      <LeagueTable />
+      <LeagueTable :league="39" :season="2021" />
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Optional: give sections full height of viewport if desired */
 html,
 body,
 .main-grid {

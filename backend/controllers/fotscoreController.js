@@ -1,55 +1,57 @@
 import {
-  searchPlayers,
-  getLeaguesListAllWithCountries,
   getLeaguesListAll,
-  getPopularLeagues,
+  getLeagueStandings,
 } from "../services/footballApi.js";
 
-// Search players by query or search param
-export const playerSearchController = async (req, res) => {
-  try {
-    const query = req.query.search || req.query.query;
-    if (!query) {
-      return res.status(400).json({ error: "Missing search query" });
-    }
-
-    const result = await searchPlayers(query);
-    res.json(result);
-  } catch (err) {
-    console.error("playerSearchController error:", err.message);
-    res.status(500).json({ error: "Failed to fetch players" });
-  }
-};
-
-// Get all leagues with countries
-export const leaguesWithCountriesController = async (req, res) => {
-  try {
-    const data = await getLeaguesListAllWithCountries();
-    res.json(data);
-  } catch (err) {
-    console.error("leaguesWithCountriesController error:", err.message);
-    res.status(500).json({ error: "Failed to fetch leagues with countries" });
-  }
-};
-
-// Get all leagues
-export const leaguesListController = async (req, res) => {
+/**
+ * GET /api/leagues
+ * Returns all available leagues (cached 1 hour)
+ */
+export const leaguesListController = async (req, res, next) => {
   try {
     const data = await getLeaguesListAll();
-    res.json(data);
+    res.json({
+      success: true,
+      data,
+    });
   } catch (err) {
-    console.error("leaguesListController error:", err.message);
-    res.status(500).json({ error: "Failed to fetch leagues list" });
+    next(err); //
   }
 };
 
-// Get popular leagues
-export const popularLeaguesController = async (req, res) => {
+// GET /api/standings?league=39&season=2024&ttl=300
+export const leagueStandingsController = async (req, res, next) => {
   try {
-    const data = await getPopularLeagues();
-    res.json(data);
+    const { league, season, ttl } = req.query;
+
+    // Validate required params
+    if (!league || !season) {
+      return res.status(400).json({
+        success: false,
+        message: "Query parameters 'league' and 'season' are required",
+      });
+    }
+
+    // Validate numeric
+    const leagueId = Number(league);
+    const seasonYear = Number(season);
+    const cacheTtl = ttl ? Math.max(30, Math.min(3600, Number(ttl))) : 300; // 30s to 1h
+
+    if (isNaN(leagueId) || isNaN(seasonYear)) {
+      return res.status(400).json({
+        success: false,
+        message: "league and season must be numeric",
+      });
+    }
+
+    const data = await getLeagueStandings(leagueId, seasonYear, cacheTtl);
+
+    res.json({
+      success: true,
+      data,
+      meta: { cached: true, ttl: cacheTtl },
+    });
   } catch (err) {
-    console.error("poularLeaguesController error:", err.message);
-    res.status(500).json({ error: "Failed to fetch popular leagues list" });
+    next(err);
   }
 };

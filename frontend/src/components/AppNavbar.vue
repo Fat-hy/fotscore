@@ -7,7 +7,7 @@ const route = useRoute()
 
 const mainItems = ref([
   { label: 'Scores', to: '/' },
-  { label: 'Leagues', to: '/all-leagues' },
+  { label: 'Leagues', to: '/leagues' },
   { label: 'News', to: '/news' },
   { label: 'Transfers', to: '/transfers' },
   { label: 'Players', to: '/players' },
@@ -84,7 +84,7 @@ const rightItems = ref([
 
 <style scoped>
 .card {
-  height: 6rem; /* 80px navbar height */
+  height: 6rem;
 }
 .p-menubar {
   border: none;

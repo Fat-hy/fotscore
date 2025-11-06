@@ -1,126 +1,75 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
-import { FootballService } from '@/services/footballService.js'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { FootballService } from '@/services/footballService'
 
-// Props: "type" can be "Domestic" or "International"
 const props = defineProps({
-  type: {
-    type: String,
-    default: 'Domestic',
-  },
+  international: { type: Boolean, default: false },
 })
 
+const router = useRouter()
 const leagues = ref([])
-const expandedRowGroups = ref([])
-const loading = ref(true)
-const error = ref(null)
+const isInternational = computed(() => props.international)
 
-const loadLeagues = async () => {
-  loading.value = true
-  error.value = null
-  leagues.value = []
-
+const fetchLeagues = async () => {
   try {
-    const res =
-      props.type === 'Domestic'
-        ? await FootballService.getLeaguesListAllWithCountries()
-        : await FootballService.getLeaguesListAll()
-
-    if (props.type === 'Domestic') {
-      // Expected: { response: { leagues: [ { ccode, name, leagues: [...] } ] } }
-      leagues.value = res.response.leagues.flatMap((country) =>
-        (country.leagues || []).map((league) => ({
-          groupName: country.name,
-          code: country.ccode,
-          id: league.id,
-          name: league.name,
-          logo: league.logo,
-        })),
-      )
-    } else {
-      // Expected: { response: { competitions: [ { id, name, type, logo } ] } }
-      leagues.value = res.response.league.map((comp) => ({
-        groupName: 'International Competitions',
-        code: 'INTL',
-        id: comp.id,
-        name: comp.name,
-        logo: comp.logo,
-      }))
-    }
-  } catch (err) {
-    error.value = err.message
-  } finally {
-    loading.value = false
+    const response = await FootballService.getLeaguesListAll()
+    leagues.value = response.data.response || []
+  } catch (error) {
+    console.error('Error fetching leagues:', error)
   }
 }
 
-onMounted(loadLeagues)
-watch(() => props.type, loadLeagues)
-</script>
+const filteredLeagues = computed(() => {
+  return leagues.value.filter((l) =>
+    isInternational.value ? l.country.name === 'World' : l.country.name !== 'World',
+  )
+})
 
+const goToLeague = (league) => {
+  router.push(`/leagues/${league.league.id}`)
+}
+
+onMounted(fetchLeagues)
+</script>
 <template>
-  <div class="card p-4">
-    <h2 class="text-2xl font-semibold mb-4">
-      {{ props.type === 'Domestic' ? 'Leagues Grouped by Country' : 'International Competitions' }}
+  <div class="p-4">
+    <h2 class="text-2xl font-bold mb-4 text-center">
+      {{ isInternational ? 'International Leagues' : 'Domestic Leagues' }}
     </h2>
 
-    <div v-if="loading" class="text-gray-500">
-      Loading {{ props.type.toLowerCase() }} leagues...
-    </div>
-    <div v-else-if="error" class="text-red-500">{{ error }}</div>
-
-    <DataTable
-      v-else
-      v-model:expandedRowGroups="expandedRowGroups"
-      :value="leagues"
-      tableStyle="min-width: 60rem"
-      expandableRowGroups
-      rowGroupMode="subheader"
-      groupRowsBy="groupName"
-      sortMode="single"
-      sortField="groupName"
-      :sortOrder="1"
-      dataKey="id"
-      responsiveLayout="scroll"
-      class="shadow rounded-lg overflow-hidden"
+    <div
+      v-if="filteredLeagues.length"
+      class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
     >
-      <!-- Group Header -->
-      <template #groupheader="slotProps">
-        <div class="flex items-center gap-2">
-          <span class="font-bold">{{ slotProps.data.groupName }}</span>
-          <small v-if="props.type === 'Domestic'" class="text-gray-400 uppercase ml-1">
-            ({{ slotProps.data.code }})
-          </small>
-        </div>
-      </template>
+      <div
+        v-for="league in filteredLeagues"
+        :key="league.league.id"
+        @click="goToLeague(league)"
+        class="cursor-pointer bg-gray-800 hover:bg-gray-700 transition p-4 rounded-2xl flex flex-col items-center text-center shadow-md"
+      >
+        <img :src="league.league.logo" :alt="league.league.name" class="w-16 h-16 mb-2" />
+        <h3 class="text-lg font-semibold text-white">
+          {{ league.league.name }}
+        </h3>
+        <p class="text-sm text-gray-400 flex items-center justify-center gap-2">
+          <img
+            v-if="league.country.flag"
+            :src="league.country.flag"
+            alt=""
+            class="w-5 h-5 rounded-full"
+          />
+          <span>{{ league.country.name }}</span>
+        </p>
+      </div>
+    </div>
 
-      <!-- Table Columns -->
-      <Column field="name" header="League" style="width: 40%">
-        <template #body="slotProps">
-          <div class="flex items-center gap-2">
-            <img
-              :src="slotProps.data.logo"
-              alt="league logo"
-              class="w-6 h-6 rounded-full border"
-              @error="(e) => (e.target.style.display = 'none')"
-            />
-            <span>{{ slotProps.data.name }}</span>
-          </div>
-        </template>
-      </Column>
-    </DataTable>
+    <p v-else class="text-gray-400 text-center">No leagues found.</p>
   </div>
 </template>
 
 <style scoped>
-@media (max-width: 768px) {
-  .card {
-    padding: 1rem;
-  }
-  h2 {
-    font-size: 1.25rem;
-  }
+img {
+  object-fit: contain;
 }
 </style>

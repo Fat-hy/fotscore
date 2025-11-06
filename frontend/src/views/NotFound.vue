@@ -61,7 +61,7 @@ defineProps({
 
 const quickLinks = [
   { label: 'Home', to: '/', icon: 'pi pi-home' },
-  { label: 'Leagues', to: '/all-leagues', icon: 'pi pi-globe' },
+  { label: 'Leagues', to: '/leagues', icon: 'pi pi-globe' },
   { label: 'News', to: '/news', icon: 'pi pi-megaphone' },
   { label: 'Transfers', to: '/transfers', icon: 'pi pi-arrow-right-arrow-left' },
   { label: 'Players', to: '/players', icon: 'pi pi-users' },

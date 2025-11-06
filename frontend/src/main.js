@@ -6,6 +6,7 @@ import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 import App from './App.vue'
 import router from './router'
+import ProgressBar from 'primevue/progressbar'
 
 const app = createApp(App)
 app.use(PrimeVue, {
@@ -16,5 +17,6 @@ app.use(PrimeVue, {
 
 app.use(createPinia())
 app.use(router)
+app.component('ProgressBar', ProgressBar)
 
 app.mount('#app')

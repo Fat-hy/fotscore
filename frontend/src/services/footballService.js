@@ -2,39 +2,43 @@
 import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL
-console.log('Football API URL:', API_URL)
 
+if (!API_URL) {
+  console.warn('VITE_API_URL is not defined. Check your .env file.')
+}
+export const formatSeason = (season) => {
+  return `${season}-${String(season + 1).slice(-2)}`
+}
 export const FootballService = {
-  // Search players
-  async searchPlayers(query) {
-    try {
-      const res = await axios.get(`${API_URL}/players`, { params: { search: query } })
-      return res.data
-    } catch (error) {
-      console.error(`Error searching players with query "${query}":`, error)
-      throw new Error(error.response?.data?.message || 'Failed to search players')
-    }
-  },
-
-  // Get all International or Continental leagues
+  /**
+   * GET /api/leagues
+   */
   async getLeaguesListAll() {
     try {
-      const res = await axios.get(`${API_URL}/leagues`)
-      return res.data
+      const response = await axios.get(`${API_URL}/leagues`)
+      return response.data
     } catch (error) {
-      console.error('Error fetching all leagues:', error)
-      throw new Error(error.response?.data?.message || 'Failed to fetch leagues')
+      console.error('Error fetching leagues:', error.message)
+      throw new Error('Failed to load leagues')
     }
   },
 
-  // Get all Domestic leagues
-  async getLeaguesListAllWithCountries() {
+  /**
+   * GET /api/standings?league=39&season=2024&ttl=300
+   */
+  async getLeagueStandings(leagueId, seasonYear, ttl = 300) {
     try {
-      const res = await axios.get(`${API_URL}/leagues-with-countries`)
-      return res.data
+      const response = await axios.get(`${API_URL}/standings`, {
+        params: {
+          league: leagueId,
+          season: seasonYear,
+          ttl,
+        },
+      })
+      return response.data
     } catch (error) {
-      console.error('Error fetching leagues with countries:', error)
-      throw new Error(error.response?.data?.message || 'Failed to fetch leagues with countries')
+      console.error('Error fetching league standings:', error.message)
+      throw new Error('Failed to load standings')
     }
   },
 }
