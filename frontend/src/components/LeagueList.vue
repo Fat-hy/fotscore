@@ -21,8 +21,9 @@ const fetchLeagues = async () => {
 }
 
 const filteredLeagues = computed(() => {
-  return leagues.value.filter((l) =>
-    isInternational.value ? l.country.name === 'World' : l.country.name !== 'World',
+  return leagues.value.filter(
+    (l) => (isInternational.value ? l.country.name === 'World' : l.country.name !== 'World'),
+    console.log(leagues.value),
   )
 })
 
@@ -32,10 +33,11 @@ const goToLeague = (league) => {
 
 onMounted(fetchLeagues)
 </script>
+
 <template>
   <div class="p-4">
     <h2 class="text-2xl font-bold mb-4 text-center">
-      {{ isInternational ? 'International Leagues' : 'Domestic Leagues' }}
+      {{ isInternational ? 'International Competitions' : 'Domestic Leagues' }}
     </h2>
 
     <div

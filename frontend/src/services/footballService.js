@@ -7,7 +7,7 @@ if (!API_URL) {
   console.warn('VITE_API_URL is not defined. Check your .env file.')
 }
 export const formatSeason = (season) => {
-  return `${season}-${String(season + 1).slice(-2)}`
+  return `${season}/${String(season + 1).slice(-2)}`
 }
 export const FootballService = {
   /**

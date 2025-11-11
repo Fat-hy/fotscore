@@ -1,8 +1,40 @@
 <script setup>
+import { ref, onMounted } from 'vue'
+import StatsWidget from '@/components/StatsWidget.vue'
+import { FootballService } from '@/services/footballService.js'
 // import MatchWidgets from '../components/MatchWidgets.vue'
 import LeagueTable from '../components/LeagueTable.vue'
-import TopTable from '@/components/TopTable.vue'
 import FixturesTable from '@/components/FixturesTable.vue'
+
+import router from '@/router'
+const topLeaguesIds = [39, 1, 2, 3, 12, 78, 307, 866, 848, 140, 61, 13, 9, 11, 17]
+const topLeagues = ref([])
+
+async function fetchTopLeagues() {
+  try {
+    // Fetch all leagues from the API
+    const res = await FootballService.getLeaguesListAll()
+    const data = res.data.response || res
+    // Filter only the top leagues by the specified IDs
+    topLeagues.value = data
+      .filter((l) => topLeaguesIds.includes(l.league.id))
+      .map((l) => ({
+        name: l.league.name,
+        logo: l.league.logo,
+        id: l.league.id,
+      }))
+  } catch (err) {
+    console.error('Error fetching leagues:', err)
+  }
+}
+
+onMounted(() => {
+  fetchTopLeagues()
+})
+
+function goToLeague(league) {
+  router.push(`/leagues/${league.id}`)
+}
 </script>
 
 <template>
@@ -16,7 +48,7 @@ import FixturesTable from '@/components/FixturesTable.vue'
 
     <!-- Left section -->
     <div class="order-2 md:order-1">
-      <TopTable />
+      <StatsWidget title="Top Leagues" :items="topLeagues" @select="goToLeague" />
     </div>
 
     <!-- Right section -->

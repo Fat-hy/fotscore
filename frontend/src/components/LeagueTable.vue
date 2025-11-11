@@ -7,36 +7,27 @@ import Panel from 'primevue/panel'
 import Divider from 'primevue/divider'
 import { FootballService, formatSeason } from '@/services/footballService.js'
 
-// Props
 const props = defineProps({
   league: { type: Number, required: true },
   season: { type: Number, required: true },
-  ttl: { type: Number, default: 300 }, // cache in seconds
+  ttl: { type: Number, default: 300 },
 })
 
-// Reactive state
 const raw = ref(null)
 const teams = ref([])
 const loading = ref(false)
 const error = ref(null)
 const expandedRows = ref({})
 
-// Fetch standings
 const fetchStandings = async () => {
   if (!props.league || !props.season) return
-
   loading.value = true
   error.value = null
 
   try {
     const res = await FootballService.getLeagueStandings(props.league, props.season, props.ttl)
-    console.log('Fetched standings:', res)
-
-    // unwrap actual API payload
-    const data = res.data || res // in case FootballService returns Axios response
+    const data = res.data || res
     raw.value = data
-
-    // normalize the standings
     teams.value = normalizeStandings(data)
   } catch (err) {
     error.value = err?.message || 'Failed to load standings'
@@ -46,11 +37,8 @@ const fetchStandings = async () => {
   }
 }
 
-// Normalize API → UI
 const normalizeStandings = (apiData) => {
   const list = []
-
-  // Ensure response exists
   const response = apiData?.response || []
   if (!response.length) return list
 
@@ -60,7 +48,6 @@ const normalizeStandings = (apiData) => {
 
     for (const group of standingsGroups) {
       if (!Array.isArray(group)) continue
-
       for (const row of group) {
         list.push({
           id: row.team?.id || row.rank,
@@ -71,34 +58,44 @@ const normalizeStandings = (apiData) => {
           gd: row.goalsDiff || 0,
           points: row.points || 0,
           form: row.form ? row.form.split('') : [],
-          previousMatch: '-', // Not included in your API sample
-          nextMatch: '-', // Not included in your API sample
+          description: row.description || '',
           leagueName: league?.name || '-',
           leagueLogo: league?.logo || 'https://via.placeholder.com/40',
         })
       }
     }
   }
-
-  console.log('Normalized standings:', list)
   return list
 }
 
-// Indicator color helper
-const getIndicatorClass = (position) => {
-  if (position <= 4) return 'bg-blue-500'
-  if (position === 5) return 'bg-orange-500'
-  if (position >= 18) return 'bg-red-500'
-  return 'bg-transparent'
+/**
+ * Map API `description` to a color and tag type.
+ */
+const getIndicatorClass = (description) => {
+  if (!description) return 'bg-transparent'
+
+  const desc = description.toLowerCase()
+  if (desc.includes('champions league')) return 'bg-blue-500'
+  if (desc.includes('europa')) return 'bg-orange-500'
+  if (desc.includes('conference')) return 'bg-teal-500'
+  if (desc.includes('relegation')) return 'bg-red-500'
+  if (desc.includes('promotion')) return 'bg-green-500'
+  if (desc.includes('copa libertadores')) return 'bg-purple-500'
+  if (desc.includes('libertadores')) return 'bg-blue-500'
+  if (desc.includes('sudamericana')) return 'bg-pink-500'
+  if (desc.includes('caf')) return 'bg-yellow-500'
+  if (desc.includes('playoff')) return 'bg-indigo-500'
+  if (desc.includes('qualified')) return 'bg-green-400'
+  if (desc.includes('afc')) return 'bg-blue-400'
+  return 'bg-gray-300 dark:bg-gray-700'
 }
 
-// Fetch on mount & watch props
 onMounted(fetchStandings)
 watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: true })
 </script>
 
 <template>
-  <div class="card bg-white dark:bg-gray-900 shadow-md rounded-xl p-4">
+  <div class="card bg-white dark:bg-gray-900 shadow-md rounded-xl rounded-b-full p-4">
     <!-- Loading -->
     <div v-if="loading" class="text-center py-8">
       <i class="pi pi-spin pi-spinner text-2xl text-blue-500"></i>
@@ -116,17 +113,15 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
       No standings available.
     </div>
 
-    <!-- Standings Table -->
+    <!-- Table -->
     <DataTable
       v-else
       v-model:expandedRows="expandedRows"
       :value="teams"
       dataKey="id"
-      tableStyle="width: 100%; min-width: 0;"
       responsiveLayout="scroll"
       class="text-sm"
     >
-      <!-- Header -->
       <template #header>
         <div class="flex items-center gap-2">
           <img :src="teams[0]?.leagueLogo" alt="League" class="w-10 h-10 rounded" />
@@ -142,7 +137,7 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
         <template #body="slotProps">
           <div class="flex items-center">
             <div
-              :class="['w-1 h-6 mr-2 rounded-r', getIndicatorClass(slotProps.data.position)]"
+              :class="['w-1 h-6 mr-2 rounded-r', getIndicatorClass(slotProps.data.description)]"
             ></div>
             <span class="font-bold">{{ slotProps.data.position }}</span>
           </div>
@@ -162,69 +157,40 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
         </template>
       </Column>
 
-      <!-- Stats -->
       <Column field="played" header="P" class="text-center" />
       <Column field="gd" header="GD" class="text-center" />
       <Column field="points" header="Pts" class="text-center font-bold" />
 
-      <!-- Expanded Row -->
+      <!-- Expansion -->
       <template #expansion="slotProps">
         <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-md">
-          <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-6 flex-wrap">
-            <Panel header="Form (Last 5)" class="flex-1 text-center md:text-left">
-              <div class="flex justify-center md:justify-start gap-1 flex-wrap">
-                <span
-                  v-for="(r, i) in slotProps.data.form"
-                  :key="i"
-                  class="px-2 py-1 text-xs rounded font-bold"
-                  :class="{
-                    'bg-green-500 text-white': r === 'W',
-                    'bg-gray-400 text-white': r === 'D',
-                    'bg-red-500 text-white': r === 'L',
-                  }"
-                >
-                  {{ r }}
-                </span>
-              </div>
-            </Panel>
+          <Panel header="Form (Last 5)" class="flex-1">
+            <div class="flex justify-center md:justify-start gap-1 flex-wrap">
+              <span
+                v-for="(r, i) in slotProps.data.form"
+                :key="i"
+                class="px-2 py-1 text-xs rounded font-bold"
+                :class="{
+                  'bg-green-500 text-white': r === 'W',
+                  'bg-gray-400 text-white': r === 'D',
+                  'bg-red-500 text-white': r === 'L',
+                }"
+              >
+                {{ r }}
+              </span>
+            </div>
+          </Panel>
 
-            <Divider type="vertical" class="hidden md:flex" />
-
-            <Panel header="Previous Match" class="flex-1 text-center md:text-left">
-              <p class="m-0">{{ slotProps.data.previousMatch }}</p>
-            </Panel>
-
-            <Divider type="vertical" class="hidden md:flex" />
-
-            <Panel header="Next Match" class="flex-1 text-center md:text-left">
-              <p class="m-0">{{ slotProps.data.nextMatch }}</p>
-            </Panel>
-
-            <Divider type="vertical" class="hidden md:flex" />
-
-            <Panel header="League" class="flex-1 text-center md:text-left">
-              <Tag :value="slotProps.data.leagueName" severity="info" />
-            </Panel>
-          </div>
+          <Divider />
+          <Panel header="Status" class="flex-1 text-center md:text-left">
+            <Tag
+              :value="slotProps.data.description || 'No status'"
+              :severity="slotProps.data.description ? 'info' : 'secondary'"
+            />
+          </Panel>
         </div>
       </template>
     </DataTable>
-
-    <!-- Legend -->
-    <div class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-      <p class="flex items-center gap-2">
-        <span class="inline-block w-3 h-3 bg-blue-500 rounded-sm"></span>
-        UEFA Champions League
-      </p>
-      <p class="flex items-center gap-2 mt-1">
-        <span class="inline-block w-3 h-3 bg-orange-500 rounded-sm"></span>
-        UEFA Europa League
-      </p>
-      <p class="flex items-center gap-2 mt-1">
-        <span class="inline-block w-3 h-3 bg-red-500 rounded-sm"></span>
-        Relegation
-      </p>
-    </div>
   </div>
 </template>
 

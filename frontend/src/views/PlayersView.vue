@@ -1,44 +1,116 @@
-<template>
-  <!-- Breadcrumb -->
-  <div class="bg-surface-0 dark:bg-surface-950 px-6 py-8 md:px-12 lg:px-20">
-    <ul class="list-none p-0 m-0 flex items-center font-medium mb-5">
-      <li>
-        <a
-          class="text-surface-500 dark:text-surface-300 no-underline leading-normal cursor-pointer hover:text-primary"
-          >Football</a
-        >
-      </li>
-      <li class="px-2">
-        <i
-          class="pi pi-angle-right text-surface-500 dark:text-surface-300 text-sm leading-normal"
-        />
-      </li>
-      <li>
-        <span class="text-surface-900 dark:text-surface-0 leading-normal"> All Leagues </span>
-      </li>
-    </ul>
+<script setup>
+import StatsWidget from '@/components/StatsWidget.vue'
 
-    <!-- Header -->
-    <div class="flex items-start flex-col md:justify-between md:flex-row">
-      <div>
-        <div class="font-bold text-3xl text-surface-900 dark:text-surface-0 mb-4">
-          Football Leagues
-        </div>
-      </div>
+// Premier League sample data
+const topLeagues = [
+  {
+    name: 'Premier League',
+    logo: 'https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg',
+  },
+]
+
+const topScoringTeams = [
+  { name: 'Manchester City', value: 85 },
+  { name: 'Liverpool', value: 78 },
+  { name: 'Arsenal', value: 70 },
+]
+
+const yellowCardsTeams = [
+  { name: 'Manchester United', value: 12 },
+  { name: 'Everton', value: 10 },
+]
+
+const redCardsTeams = [
+  { name: 'Leeds United', value: 3 },
+  { name: 'Southampton', value: 2 },
+]
+
+const distanceCoveredTeams = [
+  { name: 'Tottenham', value: '104 km' },
+  { name: 'Chelsea', value: '102 km' },
+]
+
+const mostWinsTeams = [
+  { name: 'Manchester City', value: 26 },
+  { name: 'Liverpool', value: 24 },
+]
+
+const mostLossesTeams = [
+  { name: 'Leeds United', value: 18 },
+  { name: 'Southampton', value: 17 },
+]
+
+const xgTeams = [
+  { name: 'Manchester City', value: 2.1 },
+  { name: 'Liverpool', value: 1.9 },
+]
+
+const setPieceGoalsTeams = [
+  { name: 'Arsenal', value: 10, extra: '4 Pens, 3 Free-Kicks, 3 Corners' },
+  { name: 'Manchester United', value: 9, extra: '3 Pens, 3 Free-Kicks, 3 Corners' },
+]
+
+function goToTeam(team) {
+  console.log('Clicked team:', team.name)
+  // e.g., router.push(`/team/${team.name}`)
+}
+</script>
+
+<template>
+  <div class="flex gap-6">
+    <!-- Main league content -->
+    <div class="flex-1">
+      <h1 class="text-2xl font-bold mb-4">Premier League 2025/2026</h1>
+      <p>League overview, standings, match results, etc. (main content here)</p>
+    </div>
+
+    <!-- Sidebar stats -->
+    <div class="w-80 space-y-4">
+      <StatsWidget title="Top League" :items="topLeagues" @select="goToTeam" />
+      <StatsWidget
+        title="High Scoring Teams"
+        :items="topScoringTeams"
+        stat-label="Goals"
+        @select="goToTeam"
+      />
+      <StatsWidget
+        title="Most Yellow Cards"
+        :items="yellowCardsTeams"
+        stat-label="Yellows"
+        @select="goToTeam"
+      />
+      <StatsWidget
+        title="Most Red Cards"
+        :items="redCardsTeams"
+        stat-label="Reds"
+        @select="goToTeam"
+      />
+      <StatsWidget
+        title="Distance Covered"
+        :items="distanceCoveredTeams"
+        stat-label="Distance"
+        @select="goToTeam"
+      />
+      <StatsWidget title="Most Wins" :items="mostWinsTeams" stat-label="Wins" @select="goToTeam" />
+      <StatsWidget
+        title="Most Losses"
+        :items="mostLossesTeams"
+        stat-label="Losses"
+        @select="goToTeam"
+      />
+      <StatsWidget
+        title="Expected Goals (xG)"
+        :items="xgTeams"
+        stat-label="xG"
+        @select="goToTeam"
+      />
+      <StatsWidget
+        title="Set-Piece Goals"
+        :items="setPieceGoalsTeams"
+        stat-label="Goals"
+        :show-extra="true"
+        @select="goToTeam"
+      />
     </div>
   </div>
 </template>
-<style scoped>
-.bg-surface-0 {
-  background-color: #ffffff;
-}
-.dark\:bg-surface-950 {
-  background-color: #0f172a;
-}
-.font-bold {
-  font-weight: 700;
-}
-.text-primary {
-  color: #2563eb;
-}
-</style>
