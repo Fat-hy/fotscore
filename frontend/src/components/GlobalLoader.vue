@@ -1,4 +1,4 @@
-<!-- src/components/Loader.vue -->
+<!-- src/components/GlobalLoader.vue -->
 <template>
   <div class="fixed top-0 left-0 w-full z-50">
     <ProgressBar v-if="isLoading" mode="indeterminate" style="height: 4px" class="bg-primary" />

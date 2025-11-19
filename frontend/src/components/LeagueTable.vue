@@ -6,6 +6,7 @@ import Tag from 'primevue/tag'
 import Panel from 'primevue/panel'
 import Divider from 'primevue/divider'
 import { FootballService, formatSeason } from '@/services/footballService.js'
+import LocalLoader from './LocalLoader.vue'
 
 const props = defineProps({
   league: { type: Number, required: true },
@@ -53,14 +54,14 @@ const normalizeStandings = (apiData) => {
           id: row.team?.id || row.rank,
           position: row.rank || 0,
           name: row.team?.name || '-',
-          logo: row.team?.logo || 'https://via.placeholder.com/40',
+          logo: row.team?.logo || '',
           played: row.all?.played || 0,
           gd: row.goalsDiff || 0,
           points: row.points || 0,
           form: row.form ? row.form.split('') : [],
           description: row.description || '',
           leagueName: league?.name || '-',
-          leagueLogo: league?.logo || 'https://via.placeholder.com/40',
+          leagueLogo: league?.logo || '',
         })
       }
     }
@@ -69,25 +70,81 @@ const normalizeStandings = (apiData) => {
 }
 
 /**
- * Map API `description` to a color and tag type.
+ * Advanced status → color logic
  */
 const getIndicatorClass = (description) => {
   if (!description) return 'bg-transparent'
 
   const desc = description.toLowerCase()
-  if (desc.includes('champions league')) return 'bg-blue-500'
-  if (desc.includes('europa')) return 'bg-orange-500'
-  if (desc.includes('conference')) return 'bg-teal-500'
+
+  // 🔴 Relegation
   if (desc.includes('relegation')) return 'bg-red-500'
-  if (desc.includes('promotion')) return 'bg-green-500'
-  if (desc.includes('copa libertadores')) return 'bg-purple-500'
-  if (desc.includes('libertadores')) return 'bg-blue-500'
-  if (desc.includes('sudamericana')) return 'bg-pink-500'
+
+  // 🟣 Playoffs or promotion rounds
+  if (desc.includes('playoff') || desc.includes('play-off')) return 'bg-indigo-500'
+
+  // 🟢 Promotion but check tier
+  if (desc.includes('promotion') || desc.includes('advance') || desc.includes('qualified')) {
+    // 1️⃣ Champions/Elite tier (UCL, Libertadores, AFC CL, CAF CL)
+    if (
+      desc.includes('champions league') ||
+      desc.includes('libertadores') ||
+      desc.includes('caf champions') ||
+      desc.includes('afc champions') ||
+      desc.includes('ucl') ||
+      desc.includes('elite')
+    )
+      return 'bg-blue-500'
+
+    // 2️⃣ Europa/Sudamericana tier
+    if (
+      desc.includes('europa') ||
+      desc.includes('sudamericana') ||
+      desc.includes('confederation') ||
+      desc.includes('afc cup') ||
+      desc.includes('uel')
+    )
+      return 'bg-orange-500'
+
+    // 3️⃣ Conference/Challenge/UECL tier
+    if (desc.includes('conference') || desc.includes('challenge') || desc.includes('uecl'))
+      return 'bg-teal-500'
+
+    // 🟢 Generic promotion or advancement
+    return 'bg-green-500'
+  }
+
+  // 🟡 Special qualifiers (CAF/AFC qualifiers, etc.)
   if (desc.includes('caf')) return 'bg-yellow-500'
-  if (desc.includes('playoff')) return 'bg-indigo-500'
-  if (desc.includes('qualified')) return 'bg-green-400'
-  if (desc.includes('afc')) return 'bg-blue-400'
+
+  // default neutral
   return 'bg-gray-300 dark:bg-gray-700'
+}
+
+const getTagSeverity = (description) => {
+  if (!description) return null
+  const desc = description.toLowerCase()
+
+  if (desc.includes('relegation')) return 'danger'
+  if (desc.includes('playoff') || desc.includes('play-off')) return 'contrast'
+
+  // Promotion with tiers
+  if (desc.includes('promotion') || desc.includes('advance') || desc.includes('qualified')) {
+    if (
+      desc.includes('champions') ||
+      desc.includes('libertadores') ||
+      desc.includes('elite') ||
+      desc.includes('ucl')
+    )
+      return 'info'
+    if (desc.includes('europa') || desc.includes('sudamericana') || desc.includes('uel'))
+      return 'warn'
+    if (desc.includes('conference') || desc.includes('uecl') || desc.includes('challenge'))
+      return 'secondary'
+    return 'success'
+  }
+
+  return 'info'
 }
 
 onMounted(fetchStandings)
@@ -95,12 +152,9 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
 </script>
 
 <template>
-  <div class="card bg-white dark:bg-gray-900 shadow-md rounded-xl rounded-b-full p-4">
+  <div class="card bg-white dark:bg-gray-900 shadow-md rounded-xl p-4">
     <!-- Loading -->
-    <div v-if="loading" class="text-center py-8">
-      <i class="pi pi-spin pi-spinner text-2xl text-blue-500"></i>
-      <p class="mt-2 text-gray-600 dark:text-gray-300">Loading standings...</p>
-    </div>
+    <LocalLoader v-if="loading" message="Loading standings..." />
 
     <!-- Error -->
     <div v-else-if="error" class="text-center py-6 text-red-500">
@@ -185,7 +239,7 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
           <Panel header="Status" class="flex-1 text-center md:text-left">
             <Tag
               :value="slotProps.data.description || 'No status'"
-              :severity="slotProps.data.description ? 'info' : 'secondary'"
+              :severity="getTagSeverity(slotProps.data.description)"
             />
           </Panel>
         </div>
@@ -198,6 +252,9 @@ watch(() => [props.league, props.season, props.ttl], fetchStandings, { deep: tru
 .card {
   width: 100%;
   overflow-x: auto;
+}
+img {
+  object-fit: contain;
 }
 @media (max-width: 768px) {
   .p-datatable {

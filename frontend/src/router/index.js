@@ -1,9 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { FootballService } from '@/services/footballService.js'
-import { useGlobalLoader } from '@/composables/useGlobalLoader.js'
-
-const { startLoading, stopLoading } = useGlobalLoader()
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -68,7 +65,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  startLoading()
+  window.dispatchEvent(new Event('app:loading:start'))
   next()
 })
 
@@ -90,7 +87,7 @@ router.afterEach(async (to) => {
     document.title = to.meta.title || defaultTitle
   } finally {
     // Small delay to prevent flicker
-    setTimeout(stopLoading, 300)
+    setTimeout(window.dispatchEvent(new Event('app:loading:stop')), 300)
   }
 })
 

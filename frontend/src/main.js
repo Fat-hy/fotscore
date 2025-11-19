@@ -6,7 +6,7 @@ import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 import App from './App.vue'
 import router from './router'
-import ProgressBar from 'primevue/progressbar'
+import { isLoading } from '@/composables/useGlobalLoader.js'
 
 const app = createApp(App)
 app.use(PrimeVue, {
@@ -17,6 +17,13 @@ app.use(PrimeVue, {
 
 app.use(createPinia())
 app.use(router)
-app.component('ProgressBar', ProgressBar)
+
+// Global loading indicator event listeners
+window.addEventListener('app:loading:start', () => {
+  isLoading.value = true
+})
+window.addEventListener('app:loading:stop', () => {
+  isLoading.value = false
+})
 
 app.mount('#app')
